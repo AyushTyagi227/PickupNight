@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Wheelchair basketball on Northbank Campus.">
+<title>Pickup Night · Accessibility: Hard Mode</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f7ee;--muted:#b9c7be;--lime:#d6f781;--panel:#142622;--line:#ffffff2c;--dark:#0d1d19;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#132922;color:var(--ink);overscroll-behavior:none}
+button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);border-radius:9px;background:#ffffff09;padding:.74rem 1rem}
+button:hover{background:#ffffff1b}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.primary{background:var(--lime);color:#192417;border-color:transparent;font-weight:800}
+button.primary:hover{background:#edffb5}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:clamp(14px,5vw,78px);background:linear-gradient(90deg,#0a1917e8 0%,#102321a8 38%,#1023210c 84%);overflow:auto}
+#screen:not([hidden])~#hud{visibility:hidden}
+#screen.center{justify-content:center;background:#09191696}
+.panel{width:min(100%,580px);padding:clamp(20px,4vw,38px);background:#11211ef5;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px #0b191a88;max-height:100%;overflow:auto}
+.welcome{max-width:515px;background:none;border:0;box-shadow:none;padding:8px 2px;overflow:visible;margin:auto 0}
+.eyebrow{text-transform:uppercase;letter-spacing:.17em;font-size:.78rem;font-weight:850;color:var(--lime);margin:0 0 12px}
+h1,h2,h3,p{margin:0}
+h1{line-height:.91;letter-spacing:-.071em;font-weight:900;font-size:clamp(3.1rem,7.1vw,6.8rem);margin-bottom:22px}
+h1 span{display:block;color:var(--lime)}
+h2{font-size:clamp(1.6rem,4vw,2.45rem);line-height:1.04;letter-spacing:-.035em;margin-bottom:14px}
+h3{font-size:1.02rem}
+p{line-height:1.5}
+.copy{color:#dbe5dd;margin:0 0 16px}
+.meta{font-size:.84rem;color:var(--muted)}
+.roster,.options{display:grid;gap:8px;margin:15px 0}
+.character{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:11px;text-align:left;background:#122420f2;padding:.7rem .88rem}
+.character[aria-pressed="true"]{border-color:var(--lime);background:#203828}
+.avatar{width:38px;height:38px;border-radius:50%;background:#d8e3cf;color:#132421;display:grid;place-items:center;font-weight:900}
+.character small{display:block;color:#c7d6cd;line-height:1.32;margin-top:2px;font-size:.82rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:17px}
+.option{text-align:left;width:100%}
+.option strong,.option small{display:block}
+.option small{color:var(--muted);margin-top:3px}
+.note li+li{margin-top:5px}.note table{margin-top:0}.note :last-child{margin-bottom:0}.note{border-left:3px solid var(--lime);padding:10px 12px;background:#d6f78112;margin:12px 0}
+.listline{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.listline input{width:19px;height:19px;accent-color:var(--lime);flex:none}
+.listline small{display:block;color:var(--muted)}
+#hud{position:fixed;inset:0;pointer-events:none}
+.hudcard{background:#102320ed;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #071c2040}
+#objective{position:absolute;top:16px;left:16px;width:min(340px,calc(100vw - 102px));padding:14px 16px}
+#objective .eyebrow{margin-bottom:5px}
+#targetTitle{font-weight:850;font-size:1.19rem;line-height:1.2;margin-bottom:4px}
+#targetHint{font-size:.88rem}
+#progress{margin-top:10px;color:var(--lime);font-size:.79rem;font-weight:750}
+#toolbar{position:absolute;right:16px;top:16px;pointer-events:auto}
+#toolbar button{background:#102320ed}
+#mapPanel{position:absolute;bottom:16px;right:16px;width:170px;padding:8px}
+#map{display:block;width:100%;height:auto}
+#mapCaption{text-align:center;font-size:.73rem;letter-spacing:.08em;color:var(--muted);padding-top:3px}
+#keys{position:absolute;bottom:16px;left:16px;padding:7px 10px;font-size:.82rem}
+#use{pointer-events:auto;position:absolute;bottom:80px;left:50%;transform:translateX(-50%);white-space:nowrap;box-shadow:0 6px 30px #14262480}
+#touch{display:none;position:absolute;bottom:18px;left:14px;grid-template-columns:repeat(3,44px);gap:4px;pointer-events:auto}
+#touch button{background:#102320ed;padding:0;min-height:42px;touch-action:none;font-weight:850}
+#touch button:first-child{grid-column:2}
+#touch button:nth-child(2){grid-column:1}
+#touch button:nth-child(5){grid-column:1}
+#touch button:nth-child(6){grid-column:3}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:.55rem .4rem;border-bottom:1px solid var(--line)}
+th{font-size:.82rem;color:var(--lime)}
+@media(pointer:coarse),(max-width:690px){#touch{display:grid}#keys{display:none}#mapPanel{width:112px;right:10px;bottom:12px}#use{bottom:156px}#objective{top:10px;left:10px}#toolbar{top:10px;right:10px}#screen{align-items:flex-start}.welcome{padding-top:18px}.panel:not(.welcome){margin:auto}}
+a{color:#d6f781}.court{position:relative;height:155px;max-width:350px;margin:auto;background:repeating-linear-gradient(90deg,#a85a32 0 22px,#b7653a 22px 24px);border:3px solid #fff3cb;border-radius:5px;overflow:hidden}.court:before{content:"";position:absolute;top:-28%;left:16%;width:68%;height:96%;border:2px solid #ffefce;border-radius:0 0 50% 50%}.court:after{content:"";position:absolute;left:47%;top:6%;width:6%;height:10%;border:3px solid #ffedbe;border-radius:50%}.piece{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:27px;height:27px;border:2px solid white;border-radius:50%;font:bold 14px system-ui}.homepiece{background:#185345;color:white}.awaypiece{background:#4b2643;color:white}.ball{box-shadow:0 0 0 4px gold}.welcome h1{font-family:Impact,system-ui;text-transform:uppercase}.note a:focus-visible{outline:3px solid white}@media(max-width:660px){#toolbar{top:auto;bottom:123px;right:8px}#toolbar button{font-size:11px;padding:6px}}
+.arena{width:min(96vw,750px);padding:clamp(14px,2.8vw,32px)}.hardwood{position:relative;width:100%;height:clamp(160px,32vh,350px);margin:12px 0;background:repeating-linear-gradient(91deg,#b86d45 0 23px,#b4784e 23px 45px,#ac643d 45px 47px);border:4px solid #f5e0b1;border-radius:6px;overflow:hidden;touch-action:none;cursor:crosshair}.arc,.paint,.circleline,.rim{position:absolute;border:2px solid #ffedc9;pointer-events:none}.arc{width:83%;height:128%;left:8.5%;top:-52%;border-radius:45%}.paint{width:28%;height:48%;left:36%;top:-2%;background:#483d483b}.circleline{border-radius:50%;width:28%;height:34%;left:36%;top:29%}.rim{width:6%;height:6%;left:47%;top:8%;border:3px solid white;border-radius:50%;background:#ce531e}.jersey,.chalk{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none;font-weight:900}.jersey{width:clamp(23px,4vw,34px);aspect-ratio:1;border:2px solid #fff4d5;border-radius:50%;box-shadow:0 3px 5px #412a2880}.team{background:#175343;color:white}.guard{background:#592e49;color:white;border-radius:25%}.basketball{position:absolute;pointer-events:none;width:14px;height:14px;transform:translate(3px,-2px);border:2px solid #341a12;border-radius:50%;background:linear-gradient(25deg,transparent 43%,#48210e 47% 51%,transparent 54%),#ffab43;z-index:4}.holding:after{display:none;content:'●';position:absolute;color:#ffb733;right:-8px;bottom:-6px;text-shadow:0 0 2px #000;font-size:21px}.chalk{font-size:32px;color:#fff7b2}.hands{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.hands button{padding:.55rem .72rem}.arena h2{font-variant-numeric:tabular-nums}.arena .note{margin:8px 0}.passing .holding{outline:2px solid gold}</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="screen" role="dialog" aria-modal="true" aria-label="Game menu"></div>
+<main id="hud" hidden aria-label="Campus navigation">
+  <section id="objective" class="hudcard" aria-live="polite">
+    <div class="eyebrow" id="runLabel"></div>
+    <div id="targetTitle"></div><div id="targetHint"></div><div id="progress"></div>
+  </section>
+  <div id="toolbar"><button id="quick" type="button">Go to destination</button> <button id="pause" type="button" aria-label="Pause game and open settings">Pause</button></div>
+  <div id="mapPanel" class="hudcard"><canvas id="map" width="156" height="156" aria-hidden="true"></canvas><div id="mapCaption">NORTH ↑</div></div>
+  <div id="keys" class="hudcard">WASD / Arrows · Move &nbsp; Q / R · Camera &nbsp; E · Interact</div>
+  <button class="primary" id="use" type="button" hidden></button>
+  <div id="touch" aria-label="Touch controls">
+    <button data-key="w" aria-label="Move forward">↑</button><button data-key="a" aria-label="Move left">←</button><button data-key="s" aria-label="Move back">↓</button><button data-key="d" aria-label="Move right">→</button><button data-key="q" aria-label="Rotate camera left">↶</button><button data-key="r" aria-label="Rotate camera right">↷</button>
+  </div>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const screen = byId('screen'), hud = byId('hud'), canvas = byId('world'), ctx = canvas.getContext('2d');
+const map = byId('map').getContext('2d'), use = byId('use');
+const students = [
+  {name:'Maya', color:'#da7155', skin:'#a76546', profile:'Wheelchair user · sketches campus architecture', intro:'Maya has a lecture, a lunch order and an exam this afternoon. She was hoping to sketch the library courtyard in between.'},
+  {name:'Sam', color:'#7b80e2', skin:'#c18b62', profile:'Dyslexic · runs the campus radio show · they/them', intro:'Sam has a lecture, a lunch order and an exam this afternoon. They’re headed to the radio booth after class to record a show.'},
+  {name:'Jordan', color:'#dbab3f', skin:'#88523e', profile:'Nondisabled · plays intramural soccer', intro:'Jordan has a lecture, a lunch order and an exam this afternoon. Soccer practice starts soon after the exam.'}
+];
+const start={x:0,z:39};
+const pressed=new Set();
+const settings={motion:matchMedia('(prefers-reduced-motion: reduce)').matches, highContrast:false};
+const player={...start,heading:0,stride:0};
+let chosen=0,stage=0,target=null,playing=false,settingsReturn=null;
+let yaw=0,lastFrame=0,viewport={w:0,h:0};
+try { Object.assign(settings,JSON.parse(localStorage.getItem('campus-options')||'{}')); } catch {}
+function button(label,handler,{primary=false,option=false}={}){
+  const el=document.createElement('button');el.type='button';el.textContent=label;
+  if(primary)el.classList.add('primary');if(option)el.classList.add('option');
+  el.addEventListener('click',handler);
+  return el;
+}
+function show(content,center=true){
+  pressed.clear();
+  screen.hidden=false;hud.inert=true;
+  screen.classList.toggle('center',center);screen.replaceChildren(content);
+  const heading=screen.querySelector('h1,h2');
+  if(heading){heading.tabIndex=-1;heading.focus();}
+}
+function play(){
+  screen.hidden=true;hud.hidden=false;hud.inert=false;
+  byId('pause').focus({preventScroll:true});
+  updateObjective();
+}
+function panel(eyebrow,title,copy){
+  const el=document.createElement('section');el.className='panel';
+  if(eyebrow){const top=document.createElement('p');top.className='eyebrow';top.textContent=eyebrow;el.append(top);}
+  const heading=document.createElement('h2');heading.textContent=title;el.append(heading);
+  if(copy){const p=document.createElement('p');p.className='copy';p.textContent=copy;el.append(p);}
+  return el;
+}
+function actions(el,...buttons){
+  const row=document.createElement('div');row.className='actions';row.append(...buttons);el.append(row);
+}
+function scene(eyebrow,title,copy,choices,note){
+  const el=panel(eyebrow,title,copy);
+  if(note){
+    const box=document.createElement(typeof note==='string'?'p':'div');box.className='note';
+    if(typeof note==='string')box.textContent=note;
+    else box.append(note());
+    el.append(box);
+  }
+  const options=document.createElement('div');options.className='options';
+  for(const [label,action] of choices) options.append(button(label,action,{option:true}));
+  el.append(options);show(el);
+}
+function home(){
+  playing=false;hud.hidden=true;player.x=start.x;player.z=start.z;player.heading=0;yaw=0;
+  target=null;
+  const el=document.createElement('section');el.className='welcome panel';
+  el.innerHTML='<p class="eyebrow">Accessibility: Hard Mode · Northbank Rec</p><h1>Pickup<span>Night</span></h1><p class="copy">Draw up a play with a teammate. Take it onto the wheelchair basketball court.</p><p class="meta">Choose your student · Three possessions</p>';
+  const roster=document.createElement('div');roster.className='roster';
+  students.forEach((student,i)=>{
+    const entry=button('',()=>{
+      chosen=i;
+      for(const [index,choice] of [...roster.children].entries())choice.setAttribute('aria-pressed',String(index===i));
+    });
+    entry.className='character';entry.setAttribute('aria-pressed',String(chosen===i));
+    entry.innerHTML='<span class="avatar" aria-hidden="true">'+student.name[0]+'</span><span><strong>'+student.name+'</strong><small>'+student.profile+'</small></span>';
+    entry.firstElementChild.style.background=student.color;
+    roster.append(entry);
+  });
+  el.append(roster);
+  actions(el,button('Suit up',()=>{
+    round=score=opponent=0;spent=used=false;mark={x:68,y:32};
+    scene('Campus orientation','Meet '+students[chosen].name,routes[chosen].bio,
+      [['Head to campus',()=>travel('club')]],
+      'Move with WASD or arrow keys. Rotate the camera with Q and R or drag the scene. Follow the mission marker and press E or use the interaction button when you arrive.');
+  },{primary:true}),button('Settings',()=>openSettings(home)),button('Course notes',()=>notes(home)));
+  show(el,false);
+}
+const routes=[
+  {place:'Pickup regulars',skill:'Give-and-go',bio:'Maya sketches buildings and plays pickup on Tuesdays. Tonight she wants to try the return pass she and Jules have been working on.',offer:'Jules rolls over with an idea. “When you pass to me, keep going. I’ll send it back once the defender turns.” You get to choose where you want the return pass.',voices:['“Meet me by the baseline.”','“Let’s use the elbow.”'],plays:['Baseline return','Elbow return'],gain:'You and Jules now share a route. You can call your give-and-go when a defender crowds the ball.'},
+  {place:'Neurodivergent student meetup',skill:'Call a play',bio:'Sam runs campus radio and has dyslexia. They want a turn calling plays tonight. Reading a play sheet on the fly has never been their favorite part.',offer:'Alex slides over a magnetic court. “I lose the thread when someone just lists five moves. Want to move my piece and see where I end up?” Sam can diagram a play and keep it courtside.',voices:['Move Alex to the wing','Move Alex to the corner'],plays:['Wing cut','Corner cut'],gain:'The diagram you made with Alex is now in your playbook. You can call it from the floor. Alex also invites you to bring a radio script to the next meetup.'},
+  {place:'Rookie practice',skill:'Signal for a pass',bio:'Jordan plays intramural soccer and is new to a sports chair. He’s good at spotting space. He wants to learn how to let a teammate know when he gets there.',offer:'Maya offers to run a passing drill. “I can get you the ball if we agree on where you want it. Pick a spot and give me a signal when you’re open.”',voices:['Signal from the wing','Signal from the corner'],plays:['Wing signal','Corner signal'],gain:'You and Maya have practiced a signal together. You can use it to receive a pass in space.'}
+];
+const venue={club:{x:15,z:24,name:'Student Union',hint:'Meet your practice partner at the west entrance.',action:'Join practice'},gym:{x:1,z:-34,name:'Recreation Center',hint:'Meet the team on the north side of the quad.',action:'Enter pickup night'}};
+let round=0,score=0,opponent=0,pattern=0,spent=false,used=false;
+const defenses=['The defense crowds the ball. The left wing is open.','The defender follows the wing. The baseline is clear.','Both defenders slide out wide. There is room at the hoop.'];
+const moves=['Pass to the wing','Cut along the baseline','Shoot from the lane'];
+function travel(key){
+  target={...venue[key],key};stage=key==='club'?0:1;playing=true;play();
+}
+function updateObjective(){
+  if(!target)return;
+  byId('runLabel').textContent='PICKUP NIGHT  /  '+students[chosen].name;
+  byId('targetTitle').textContent=target.name;byId('targetHint').textContent=target.hint;
+  byId('progress').textContent=stage===0?routes[chosen].place:'Tipoff · 3 on 3';
+}
+function nearTarget(){return target&&Math.hypot(player.x-target.x,player.z-target.z)<3.25;}
+function interact(){if(!nearTarget())return; arrive();}
+function arrive(){if(target.key==='club')practice();else huddle();}
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const separation=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const hoop={x:50,y:11};
+let mark={x:68,y:32}, tactical=false, live=null;
+function element(tag,cls,txt){
+  const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e;
+}
+function floorBoard(){
+  const e=element('div','hardwood');
+  e.innerHTML='<div class="arc"></div><div class="paint"></div><div class="circleline"></div><div class="rim"></div>';
+  return e;
+}
+function place(el,p){el.style.left=p.x+'%';el.style.top=p.y+'%';}
+function pointAt(e,board){
+  const b=board.getBoundingClientRect();
+  return {x:clamp((e.clientX-b.left)*100/b.width,5,95),y:clamp((e.clientY-b.top)*100/b.height,10,94)};
+}
+function practice(){
+  const r=routes[chosen], el=panel(r.place,'Build your play',r.offer);
+  const board=floorBoard(), magnet=element('span','jersey team','B'), status=element('p','note');
+  const set=p=>{mark=p;place(magnet,p);status.textContent='Saved target: '+zone(p)+'.';};
+  board.append(magnet);el.append(board,status);
+  let dragging=false;
+  board.onpointerdown=e=>{dragging=true;board.setPointerCapture(e.pointerId);set(pointAt(e,board));};
+  board.onpointermove=e=>{if(dragging)set(pointAt(e,board));};
+  board.onpointerup=board.onpointercancel=()=>dragging=false;
+  set(mark);
+  el.append(element('p','meta','Drag the magnet or choose a spot. Your teammate will use this exact target during the match.'));
+  actions(el,...[['Left wing',20,38],['Right corner',86,17],['Elbow',53,42]].map(([l,x,y])=>button(l,()=>set({x,y}))));
+  actions(el,button('Keep this play',()=>scene('Practice complete',r.skill,r.gain,[['Head to the gym',()=>travel('gym')]],'Saved target · '+zone(mark)),{primary:true}));show(el);
+}
+function zone(p){return (p.x<38?'left':p.x>62?'right':'center')+' '+(p.y<33?'baseline':p.y<60?'wing':'backcourt');}
+function huddle(){
+  scene('Team huddle','Pick your pace','Jules turns the chairs into a circle. “Keep an eye on the teammate with the ball. I’ll mark our passing options.” Your club play is on the board.',[['Live court',()=>{tactical=false;match();}],['Step-by-step court',()=>{tactical=true;match();}]],'In step mode the defense moves when you act. Both modes use the same plays and scoring.');
+}
+function advance(p,q,speed){
+  const d=separation(p,q);if(d<.01)return;
+  const t=Math.min(1,speed/d);p.x+=(q.x-p.x)*t;p.y+=(q.y-p.y)*t;
+}
+function match(){
+  const name=students[chosen].name;
+  const el=panel('Northbank Rec   /   Possession '+(round+1)+' of 3','Home '+score+'  ·  '+opponent+' Away','');
+  el.classList.add('arena');
+  const board=floorBoard(), names=[name,chosen===1?'Alex':chosen===2?'Maya':'Jules','Lee'];
+  const team=[{x:50,y:81},{x:19,y:43},{x:80,y:49}],def=[{x:38+round*7,y:58},{x:25,y:25},{x:69,y:28}];
+  const pieces=[...team,...def].map((p,i)=>{const chip=element('span','jersey '+(i<3?'team':'guard'),i<3?['A','B','C'][i]:String(i-2));board.append(chip);return chip;});
+  const targetChip=element('span','chalk','×');place(targetChip,mark);board.append(targetChip);
+  const clock=element('p','meta'), feed=element('p','note','Find space, pass to a teammate, then shoot near the rim.');feed.setAttribute('role','status');
+  el.append(board,clock,feed);
+  const ball=element('span','basketball');board.append(ball);
+  let shotPending=false;
+  function fly(from,to,shot,done){
+    const flight={};ballFlight=flight;const duration=settings.motion?0:(shot?510:260),start=performance.now();
+    function draw(t){if(ballFlight!==flight||closed)return;const f=duration?Math.min(1,(t-start)/duration):1;place(ball,{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f-(shot?15:4)*Math.sin(Math.PI*f)});if(f<1)requestAnimationFrame(draw);else{ballFlight=null;if(done)done();else render();}}requestAnimationFrame(draw);
+  }
+  let owner=0,destination=null,cut=null,paused=false,closed=false,last=0,ballFlight=null,passes=0;
+  const keys=new Set();
+  const finishTurn=(made,msg)=>{
+    if(closed)return;closed=true;live=null;
+    if(made)score+=2;else opponent+=2;round++;
+    scene('Home '+score+'  ·  '+opponent+' Away',made?'Basket!':'Defensive stop',msg,[[round<3?'Next possession':'Final huddle',round<3?match:finish]]);
+  };
+  const pressure=()=>Math.min(...def.map(p=>separation(p,team[owner])));
+  const shotReady=()=>separation(team[owner],hoop)<34&&pressure()>7;
+  function render(){
+    [...team,...def].forEach((p,i)=>{place(pieces[i],p);pieces[i].classList.toggle('holding',i===owner);});
+    if(!ballFlight)place(ball,team[owner]);
+    clock.textContent='Ball: '+names[owner]+' ('+'ABC'[owner]+') · '+zone(team[owner])+' · '+(shotReady()?'Open shot':pressure()<=7?'Guarded':'Outside shooting range')+' · '+passes+' passes';
+  }
+  function tick(dt){
+    if(paused||closed||shotPending)return;
+    let p=team[owner],dx=Number(keys.has('d'))-Number(keys.has('a')),dy=Number(keys.has('s'))-Number(keys.has('w'));
+    if(dx||dy){destination=null;let n=Math.hypot(dx,dy);p.x=clamp(p.x+dx/n*dt*24,4,96);p.y=clamp(p.y+dy/n*dt*24,9,95);}
+    else if(destination)advance(p,destination,dt*25);
+    if(cut&&cut.i!==owner)advance(team[cut.i],cut.to,dt*30);
+    def.forEach((g,i)=>{const t=team[(i+round)%3];advance(g,{x:t.x*.78+hoop.x*.22,y:t.y*.76+hoop.y*.24},dt*(i===0?8:5));});
+    
+    render();
+  }
+  function actionStep(){if(tactical)tick(.55);render();}
+  function pass(i){
+    if(paused||closed||shotPending||i===owner)return;
+    const from={...team[owner]};owner=i;destination=null;passes++;fly(from,team[i],false);
+    feed.textContent=names[i]+' receives the ball. Move into space or swing it again.';actionStep();
+  }
+  const moveTo=p=>{if(paused||closed||shotPending)return;destination=p;if(tactical){advance(team[owner],p,16);destination=null;}actionStep();};
+  function special(){
+    if(paused||closed||shotPending||spent)return;spent=used=true;skill.disabled=true;
+    if(chosen===0){pass(1);cut={i:0,to:{...mark}};feed.textContent='Maya cuts to your chalk mark. Pass back to A when she is open.';}
+    else if(chosen===1){cut={i:1,to:{...mark}};feed.textContent='Alex runs the route Sam drew. Look for B.';}
+    else{pass(1);cut={i:0,to:{...mark}};feed.textContent='Jordan signals at the marked spot. Maya has the ball. Look for A.';}
+    if(tactical)advance(team[cut.i],mark,24);actionStep();
+  }
+  function shoot(){if(paused||closed||shotPending)return;const made=shotReady(),guarded=pressure()<=7;shotPending=true;const shooter=names[owner];fly({...team[owner]},made?hoop:{x:61,y:15},true,()=>finishTurn(made,made?shooter+' found an open look and finished at the hoop.':guarded?'The defender contested the shot and Away scored on the break.':'The long shot missed. Away took the rebound and scored.'));}
+  board.onpointerdown=e=>moveTo(pointAt(e,board));
+  const opts=element('div','hands');
+  names.forEach((n,i)=>opts.append(button('Pass '+('ABC'[i])+' · '+n,()=>pass(i))));
+  const skill=button(routes[chosen].skill,special);skill.disabled=spent;
+  opts.append(skill,button('Shoot',shoot,{primary:true}));el.append(opts);
+  const stepDir=(x,y)=>moveTo({x:clamp(team[owner].x+x,4,96),y:clamp(team[owner].y+y,9,95)});
+  const pad=element('div','hands');for(const [l,x,y] of [['←',-13,0],['↑',0,-13],['↓',0,13],['→',13,0]]){const b=button(l,()=>stepDir(x,y));b.setAttribute('aria-label','Roll '+({'←':'left','↑':'up','↓':'down','→':'right'}[l]));pad.append(b);}
+  const pauseButton=button('Pause',()=>{paused=!paused;keys.clear();pauseButton.textContent=paused?'Resume':'Pause';feed.textContent=paused?'Court paused.':'Play resumed.';});
+  pad.append(pauseButton);el.append(pad,element('p','meta','Tap the floor or roll with arrows / WASD. 1–3 pass · P calls the club play · Space shoots. × marks your practiced spot.'));
+  live={keys,stepDir,pass,special,shoot,paused:()=>paused};show(el);render();
+  function frameCourt(t){if(closed)return;const dt=Math.min(.045,(t-(last||t))/1000);last=t;if(!tactical)tick(dt);requestAnimationFrame(frameCourt);}
+  requestAnimationFrame(frameCourt);
+}
+window.addEventListener('keydown',e=>{
+  if(!live||live.paused()||e.altKey||e.metaKey||e.ctrlKey)return;
+  const k=e.key.toLowerCase(),dir=({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k;
+  if(['a','s','d','w'].includes(dir)){e.preventDefault();if(tactical){if(!e.repeat)live.stepDir(({a:-13,d:13})[dir]||0,({w:-13,s:13})[dir]||0);}else live.keys.add(dir);}
+  else if(!e.repeat&&['1','2','3'].includes(k)){e.preventDefault();live.pass(Number(k)-1);}
+  else if(!e.repeat&&k==='p'){e.preventDefault();live.special();}
+  else if(!e.repeat&&k===' '&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();live.shoot();}
+});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();live?.keys.delete(({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k);});
+window.addEventListener('blur',()=>live?.keys.clear());
+function finish(){
+  scene('Final   •   Home '+score+' – '+opponent+' Away',score>opponent?'Home takes the game':'Away takes the game',(used?'You called the play you practiced together. ':'You kept your practiced play for another day. ')+['Jules wants another run on Tuesday. Maya opens her sketchbook and draws their route for the next pair.','Alex sends Sam a copy of the play they drew together. Sam asks if Alex wants to try storyboarding next week’s radio segment.','Maya invites Jordan back for practice. He offers to bring his soccer teammates to the next open gym.'][chosen],[['Explore the course connections',()=>notes(finish)],['Play as another student',home]],'Team invite · Tuesday pickup, same gym.');
+}
+function notes(back){
+  const el=panel('ENGL296 · Designer’s notebook','What the rules teach','The team can lose the match and still invite you back. Membership never depends on the scoreboard.');
+  const items=[
+  ['Social model · Amy Murnan','The meeting format changes what Sam can do. Moving magnets, speaking, and reading are different ways to plan the very same play.','https://www.medicalnewstoday.com/articles/social-model-of-disability'],
+  ['Deaf Gain · Bauman and Murray','Jules shapes the huddle around shared sightlines. The class reading describes signers looking out for each other as they walk. Here, the whole team learns to coordinate through visual attention.','https://docs.google.com/presentation/d/1PM_sqr1vkSl1VCm1nGJr2cQ6SahwAIFgQoUqw4siyV8/edit'],
+  ['Lakelore · Anna-Marie McLemore','Bastián learns a creative practice through family. Sam’s radio work, pronouns, dyslexia and friendship give their playbook a personal history. The club offers a technique they can carry elsewhere.','https://us.macmillan.com/books/9781250624147/lakelore/'],
+  ['Compulsory able-bodiedness · Robert McRuer','Jordan’s soccer experience makes him a skilled athlete and a beginner here. Choosing a student never selects a difficulty level. The rules question whose skills get treated as the default.','https://docs.google.com/presentation/d/14iWsKI7lqDlTbUi9h1h8UngFXbtoUdkVjQHwdYDPfek/edit'],
+  ['Disability as capacity · A Second Look','Every special play requires two people. The invitation after the game recognizes belonging even when a student misses every shot.','https://ayushsblog296.blogspot.com/2026/11/a-second-look.html']];
+  for(const [title,body,url] of items){const p=document.createElement('p');p.className='note';const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=title;p.append(a,document.createElement('br'),body);el.append(p);}
+  actions(el,button('Back',back));show(el);
+}
+function openSettings(returnTo){
+  settingsReturn=returnTo;
+  const el=panel('Controls','Settings','Move with WASD or arrow keys. Use Q and R or drag to rotate the camera. Press E when you reach a mission marker.');
+  for(const [key,name] of [['motion','Reduced motion'],['highContrast','High-contrast navigation markers']]){
+    const row=document.createElement('label');row.className='listline';
+    const input=document.createElement('input');input.type='checkbox';input.checked=settings[key];
+    input.addEventListener('change',()=>{
+      settings[key]=input.checked;
+      try{localStorage.setItem('campus-options',JSON.stringify(settings));}catch{}
+    });
+    row.append(input,name);el.append(row);
+  }
+  actions(el,button('Done',()=>{const done=settingsReturn;settingsReturn=null;done();},{primary:true}));
+  show(el);
+}
+function pause(){
+  const el=panel('Game paused','Take a break','Your current afternoon will resume where you left off.');
+  actions(el,button('Resume',play,{primary:true}),button('Settings',()=>openSettings(pause)),button('Back to character select',()=>{
+    const confirm=panel('Current afternoon','End this playthrough?','Starting over clears the current run.');
+    actions(confirm,button('Keep playing',play,{primary:true}),button('End playthrough',home));
+    show(confirm);
+  }));
+  show(el);
+}
+byId('pause').onclick=pause;
+use.onclick=interact;byId('quick').onclick=()=>{player.x=target.x;player.z=target.z;arrive();};
+const movement={'arrowup':'w','arrowdown':'s','arrowleft':'a','arrowright':'d'};
+window.addEventListener('keydown',event=>{
+  if(!screen.hidden){
+    if(event.key==='Escape'&&settingsReturn){const done=settingsReturn;settingsReturn=null;done();}
+    if(event.key==='Tab'){
+      const parts=[...screen.querySelectorAll('button:not([disabled]),input,a[href]')];
+      const first=parts[0],last=parts.at(-1);
+      if(event.shiftKey&&(document.activeElement===first||document.activeElement?.tabIndex===-1)){event.preventDefault();last?.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+    }
+    return;
+  }
+  const key=event.key.toLowerCase();
+  const command=movement[key]||key;
+  if('wasdqr'.includes(command)&&command.length===1){event.preventDefault();pressed.add(command);}
+  if(key==='e'&&!event.repeat){event.preventDefault();interact();}
+  if(key==='escape')pause();
+});
+window.addEventListener('keyup',event=>pressed.delete(movement[event.key.toLowerCase()]||event.key.toLowerCase()));
+window.addEventListener('blur',()=>pressed.clear());
+document.querySelectorAll('[data-key]').forEach(el=>{
+  el.addEventListener('pointerdown',event=>{event.preventDefault();el.setPointerCapture(event.pointerId);pressed.add(el.dataset.key);});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,()=>pressed.delete(el.dataset.key));
+});
+let drag=null;
+canvas.addEventListener('pointerdown',event=>{
+  if(!screen.hidden)return;
+  canvas.setPointerCapture(event.pointerId);drag=event.clientX;
+});
+canvas.addEventListener('pointermove',event=>{
+  if(drag===null||!screen.hidden)return;
+  yaw+=(drag-event.clientX)*.009;drag=event.clientX;
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{drag=null;});
+const ground=[],world=[],blocks=[];
+let faces=world;
+function polygon(points,color){faces.push({points,color});}
+function plane(x,z,w,d,y,color){
+  polygon([[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d]],color);
+}
+function tone(color,factor){
+  const value=parseInt(color.slice(1),16);
+  return 'rgb('+[value>>16,(value>>8)&255,value&255].map(n=>Math.min(255,Math.round(n*factor))).join(',')+')';
+}
+function prism(x,y,z,w,h,d,color,angle=0){
+  const dx=Math.cos(angle),dz=Math.sin(angle);
+  const p=(a,b,c)=>[x+a*dx-c*dz,y+b,z+a*dz+c*dx];
+  const A=p(-w/2,0,-d/2),B=p(w/2,0,-d/2),C=p(w/2,0,d/2),D=p(-w/2,0,d/2);
+  const E=p(-w/2,h,-d/2),F=p(w/2,h,-d/2),G=p(w/2,h,d/2),H=p(-w/2,h,d/2);
+  polygon([E,F,G,H],tone(color,1.13));polygon([A,B,F,E],tone(color,.73));
+  polygon([B,C,G,F],tone(color,.86));polygon([C,D,H,G],color);polygon([D,A,E,H],tone(color,.95));
+}
+function disk(x,y,z,r,color,axis='ground',angle=0){
+  const points=Array.from({length:14},(_,i)=>{
+    const a=i*Math.PI/7;
+    if(axis==='ground')return [x+Math.cos(a)*r,y,z+Math.sin(a)*r];
+    return [x-Math.cos(a)*r*Math.sin(angle),y+Math.sin(a)*r,z+Math.cos(a)*r*Math.cos(angle)];
+  });
+  polygon(points,color);
+}
+function tree(x,z,scale){
+  prism(x,0,z,.4*scale,2.5*scale,.4*scale,'#694d3a');
+  const h=2.35*scale,r=1.68*scale;
+  const ring=Array.from({length:7},(_,i)=>[x+r*Math.cos(i*2*Math.PI/7),h,z+r*Math.sin(i*2*Math.PI/7)]);
+  for(let i=0;i<7;i++){
+    const pair=[ring[i],ring[(i+1)%7]];
+    polygon([...pair,[x+.3*scale,h+2.2*scale,z]],['#68934c','#5e8c4a','#507b49','#46714a','#56804b','#679c50','#7b9f51'][i]);
+    polygon([...pair,[x,h-.65*scale,z]],'#466a47');
+  }
+}
+const buildings=[
+  {x:-36,z:4,w:12,d:24,h:7,color:'#ac6551',side:'east',label:'LECTURE HALL',sign:[-29.75,4.3,10]},
+  {x:35,z:-9,w:10,d:19,h:5,color:'#bd8558',side:'west',label:'DINING HALL',sign:[29.75,3.35,-9]},
+  {x:1,z:-43,w:20,d:12,h:6.7,color:'#a87056',side:'south',label:'REC CENTER',sign:[1,4.05,-36.77]},
+  {x:24,z:24,w:15,d:13,h:5,color:'#cca174',side:'west',label:'STUDENT UNION',sign:[16.25,3.3,24]},
+  {x:-30,z:-31,w:15,d:12,h:6.7,color:'#ae795d',side:'south',label:'LIBRARY',sign:[-30,4,-24.75]}
+];
+function buildCampus(){
+  faces=ground;
+  plane(-155,-155,310,310,-.06,'#697e4b');
+  plane(-4.4,-39,8.8,82,0,'#bcb398');
+  plane(-30,-12.3,63,6.6,.005,'#bcb398');
+  plane(-30,7,35,6,.006,'#bcb398');
+  plane(-29,-13,4.8,27,.01,'#a8aa90');
+  plane(-8,-17,16,15,.012,'#bcac8f');
+  plane(3,21,14.5,5.5,.01,'#bcb398');
+  plane(-36,-23,32,3.7,.01,'#a9a185');
+  for(let z=-38;z<43;z+=3)plane(-4.2,z,8.4,.04,.013,'#968e7c');
+  for(let x=-27;x<29;x+=3)plane(x,-12.15,.045,6.25,.013,'#968e7c');
+  for(let x=-7.8;x<8;x+=1.5)plane(x,-16.8,.04,14.5,.016,'#a29377');
+  for(let z=-16.7;z<-2;z+=1.5)plane(-7.8,z,15.6,.04,.017,'#a29377');
+  for(const b of buildings)plane(b.x-b.w/2+.5,b.z-b.d/2+.45,b.w+2.8,b.d+2.2,.019,'#586a46');
+  const trees=[[-11,28],[-13,19],[-8,37],[10,35],[13,12],[7,6],[15,-3],[22,-1],[16,-19],[7,-24],[-9,-26],[-17,-21],[-20,-13],[-18,16],[-11,3],[-12,-12],[-16,36],[34,34],[29,10],[37,5],[-36,24],[-36,-18],[29,-30],[22,-32],[-16,-37],[14,-38],[-10,43],[10,44],[36,-36],[-37,36]];
+  for(const [x,z] of trees)disk(x+.55,.021,z+.42,1.58,'#596d42');
+  faces=world;
+  for(const b of buildings){
+    blocks.push({x:b.x,z:b.z,w:b.w/2,d:b.d/2});
+    prism(b.x,0,b.z,b.w,b.h,b.d,b.color);
+    prism(b.x,b.h-.35,b.z,b.w+.3,.44,b.d+.3,'#ede0ab');
+    prism(b.x,b.h+.08,b.z,b.w+.45,.23,b.d+.45,'#765447');
+    prism(b.x,.06,b.z,b.w+.13,.38,b.d+.13,'#c1b18c');
+    for(let y=1.5;y<b.h-1;y+=2.6){
+      for(let x=-b.w/2+1.2;x<b.w/2-.7;x+=2){
+        for(const k of [-1,1]){
+          if(k===1&&b.side==='south'&&Math.abs(x)<1.9)continue;
+          prism(b.x+x,y,b.z+k*(b.d/2+.025),1.16,1.16,.12,'#e2cd9d');
+          prism(b.x+x,y+.1,b.z+k*(b.d/2+.10),.94,.95,.13,'#405b5d');
+          prism(b.x+x,y+.14,b.z+k*(b.d/2+.17),.044,.86,.03,'#a9c3b7');
+        }
+      }
+      for(let z=-b.d/2+1.4;z<b.d/2-.8;z+=2){
+        for(const k of [-1,1]){
+          const entry=(k===1&&b.side==='east'&&(Math.abs(b.z+z-10)<1.5||Math.abs(b.z+z+5)<1.4))||
+            (k===-1&&b.side==='west'&&Math.abs(z)<2);
+          if(entry)continue;
+          prism(b.x+k*(b.w/2+.035),y,b.z+z,.12,1.16,1.12,'#e2cd9d');
+          prism(b.x+k*(b.w/2+.11),y+.1,b.z+z,.13,.95,.91,'#405b5d');
+          prism(b.x+k*(b.w/2+.18),y+.14,b.z+z,.03,.86,.045,'#a9c3b7');
+        }
+      }
+    }
+  }
+  for(let i=0;i<3;i++)prism(-29.3+i*.38,0,10,1.52-i*.37,.21*(3-i),4.2,'#c5b39b');
+  prism(-29.93,.55,10,.22,3.04,2.45,'#2b4a49');
+  prism(-29.77,3.52,10,1.1,.24,3.68,'#405a4b');
+  prism(-29.91,0,-5,.23,2.66,2.27,'#315651');
+  prism(-29.61,2.72,-5,.89,.20,2.65,'#405a4b');
+  prism(29.92,0,-9,.23,2.72,2.5,'#294749');
+  prism(29.26,2.69,-9,1.6,.28,3.8,'#d7b26d');
+  prism(1,0,-36.94,2.69,2.93,.2,'#294749');
+  prism(1,2.92,-36.48,4,.25,1.3,'#d7b26d');
+  prism(16.48,0,24,.20,2.65,2.35,'#365952');
+  prism(-30,0,-24.94,2.6,2.7,.22,'#365952');
+  for(const [x,z] of trees)tree(x,z,.83+((Math.abs(x*17+z*23)%11)*.036));
+  prism(0,0,-10,3.5,.37,3.5,'#888171',Math.PI/4);
+  prism(0,.35,-10,2.9,.25,2.9,'#b5a68a',Math.PI/4);
+  prism(0,.60,-10,2.47,.025,2.47,'#709d9d',Math.PI/4);
+  prism(0,.62,-10,.44,.87,.44,'#b5a68a',Math.PI/4);
+  blocks.push({x:0,z:-10,w:1.8,d:1.8});
+  for(const [x,z,a] of [[-6,-14,0],[6,-14,0],[-7,-5,1.57],[7,-5,1.57],[-7,24,1.57],[11,19,0]]){
+    prism(x,.48,z,2.45,.14,.57,'#956746',a);
+    prism(x,.63,z+.19,2.46,.48,.17,'#a27755',a);
+    for(const side of [-1,1])prism(x+side*.82*Math.cos(a),0,z+side*.82*Math.sin(a),.18,.48,.42,'#525d50',a);
+  }
+  for(const [x,z] of [[-4.8,32],[4.9,17],[-5.3,3],[7,-17],[-22,-7],[19,-12],[-5,-31],[5,-32]]){
+    prism(x,0,z,.12,3.2,.12,'#455748');
+    prism(x,3.09,z,.43,.33,.43,'#eddb9b');
+    prism(x,3.38,z,.52,.10,.52,'#455748');
+  }
+}
+function blocked(x,z,padding=.48){
+  return Math.abs(x)>43||z<-39||z>44||blocks.some(b=>Math.abs(x-b.x)<b.w+padding&&Math.abs(z-b.z)<b.d+padding);
+}
+function move(dt){
+  const turn=Number(pressed.has('r'))-Number(pressed.has('q'));
+  yaw+=turn*dt*1.72;
+  const lateral=Number(pressed.has('d'))-Number(pressed.has('a'));
+  const forward=Number(pressed.has('w'))-Number(pressed.has('s'));
+  if(!lateral&&!forward)return;
+  const length=Math.hypot(lateral,forward);
+  const vx=(lateral*Math.cos(yaw)+forward*Math.sin(yaw))/length;
+  const vz=(lateral*Math.sin(yaw)-forward*Math.cos(yaw))/length;
+  const delta=Math.atan2(vx,-vz)-player.heading;
+  player.heading+=settings.motion?Math.atan2(Math.sin(delta),Math.cos(delta)):Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(dt*15,1);
+  const oldX=player.x,oldZ=player.z,d=dt*5;
+  const x=player.x+vx*d,z=player.z+vz*d;
+  if(!blocked(x,player.z))player.x=x;
+  if(!blocked(player.x,z))player.z=z;
+  const moved=Math.hypot(player.x-oldX,player.z-oldZ);
+  player.stride+=moved*5.1;
+  
+}
+function model(x,z,angle,student,wheelchair,stride=0){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const at=(a,b,d,w,h,l,color)=>prism(x+a*c-d*s,b,z+a*s+d*c,w,h,l,color,angle);
+  if(wheelchair){
+    for(const side of [-1,1]){
+      const wheelX=x+side*.44*c,wheelZ=z+side*.44*s;
+      disk(wheelX,.45,wheelZ,.45,'#202b2a','wheel',angle);
+      disk(wheelX+side*.018*c,.45,wheelZ+side*.018*s,.32,'#8daba4','wheel',angle);
+      disk(wheelX+side*.025*c,.45,wheelZ+side*.025*s,.23,'#364a49','wheel',angle);
+      disk(x+side*.37*c+.47*s,.16,z+side*.37*s-.47*c,.16,'#273332','wheel',angle);
+    }
+    at(0,.49,-.05,.75,.12,.78,'#354c4f');
+    at(0,.56,.25,.71,.52,.11,'#405964');
+    at(0,.53,-.37,.44,.18,.6,'#344254');
+    at(0,.30,-.63,.48,.14,.29,'#273535');
+  }else{
+    const swing=settings.motion?0:Math.sin(stride)*.22;
+    at(-.135,.08,swing,.22,.7,.25,'#303b4b');
+    at(.135,.08,-swing,.22,.7,.25,'#303b4b');
+    at(-.135,0,swing-.05,.24,.14,.33,'#202b2c');
+    at(.135,0,-swing-.05,.24,.14,.33,'#202b2c');
+  }
+  const y=wheelchair?.70:.78;
+  at(0,y,0,.56,.55,.34,student.color);
+  at(0,y+.53,-.01,.32,.35,.32,student.skin);
+  at(0,y+.81,.01,.36,.14,.37,'#292726');
+  for(const side of [-1,1])at(side*.34,y+.01,-.04,.16,.46,.18,student.color);
+  if(!wheelchair)at(0,y+.03,.23,.38,.45,.17,'#536561');
+}
+const props=[
+  [-12,6,.8,{color:'#608fa4',skin:'#a86e4b'}],
+  [10,1,-.8,{color:'#d2a05b',skin:'#81553e'}],
+  [21,-9,-1.3,{color:'#b97780',skin:'#996346'}],
+  [-8,-19,.2,{color:'#7c9a69',skin:'#bd8057'}],
+  [7,23,2,{color:'#8499bb',skin:'#885c45'}]
+];
+buildCampus();
+function resize(){
+  const dpr=Math.min(devicePixelRatio||1,1.8);
+  viewport={w:innerWidth,h:innerHeight};
+  canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resize);resize();
+function camera(){
+  const menu=!playing&&!target;
+  const angle=menu?.42:yaw,c=Math.cos(angle),s=Math.sin(angle);
+  let distance=menu?10:6.2;
+  if(!menu){
+    while(distance>1.45&&blocked(player.x-s*distance,player.z+c*distance,.22))distance-=.4;
+  }
+  const pitch=menu?.26:.30,cosPitch=Math.cos(pitch),sinPitch=Math.sin(pitch);
+  const x=player.x-s*distance,y=menu?5.5:3.65,z=player.z+c*distance;
+  const {w,h}=viewport;
+  const f=Math.max(h*.8,w*.51);
+  const centerX=menu&&w>720?w*.67:w/2,centerY=h*.51;
+  return {
+    w,h,f,centerX,centerY,
+    view([a,b,d]){
+      const dx=a-x,dy=b-y,dz=d-z;
+      const ahead=dx*s-dz*c;
+      return [dx*c+dz*s,dy*cosPitch+ahead*sinPitch,ahead*cosPitch-dy*sinPitch];
+    }
+  };
+}
+function clip(vertices,near=.18){
+  const out=[];
+  for(let i=0;i<vertices.length;i++){
+    const from=vertices[i],to=vertices[(i+1)%vertices.length];
+    const visible=from[2]>=near,nextVisible=to[2]>=near;
+    if(visible)out.push(from);
+    if(visible!==nextVisible){
+      const factor=(near-from[2])/(to[2]-from[2]);
+      out.push([from[0]+(to[0]-from[0])*factor,from[1]+(to[1]-from[1])*factor,near]);
+    }
+  }
+  return out;
+}
+function project(v,cam){return [cam.centerX+v[0]*cam.f/v[2],cam.centerY-v[1]*cam.f/v[2]];}
+function drawFaces(list,cam,sort){
+  const visible=[];
+  for(const item of list){
+    const view=item.points.map(cam.view);
+    if(view.every(p=>p[2]<.18))continue;
+    const points=clip(view).map(v=>project(v,cam));
+    if(points.every(p=>p[0]<0)||points.every(p=>p[0]>cam.w)||points.every(p=>p[1]<0)||points.every(p=>p[1]>cam.h))continue;
+    visible.push({points,color:item.color,depth:view.reduce((sum,v)=>sum+v[2],0)/view.length});
+  }
+  if(sort)visible.sort((a,b)=>b.depth-a.depth);
+  for(const item of visible){
+    ctx.beginPath();item.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    ctx.closePath();ctx.fillStyle=item.color;ctx.fill();
+  }
+}
+function word(text,x,y,fill,size=13){
+  ctx.font='800 '+size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=fill;ctx.fillText(text,x,y);
+}
+function marker(cam,t){
+  if(!target||!screen.hidden)return;
+  const v=cam.view([target.x,2.75,target.z]);
+  const [px,py]=v[2]>.18?project(v,cam):[v[0]>0?cam.w:0,cam.h*.55];
+  const x=Math.min(cam.w-28,Math.max(28,px));
+  const y=Math.min(cam.h-115,Math.max(cam.w<590?164:115,py));
+  const size=settings.motion?12:12+Math.sin(t/270)*1.8;
+  const fill=settings.highContrast?'#ffffff':'#e4fc8f';
+  ctx.beginPath();ctx.moveTo(x,y-size);ctx.lineTo(x+size,y);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y);ctx.closePath();
+  ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='#22362e';ctx.lineWidth=2;ctx.stroke();
+  const distance=Math.round(Math.hypot(player.x-target.x,player.z-target.z));
+  word(String(stage+1),x,y,'#1b302b',12);
+  ctx.fillStyle='#112722';ctx.fillRect(x-25,y+16,50,22);
+  word(distance+' m',x,y+27,'#fff',12);
+}
+function minimap(){
+  const sx=x=>78+x*1.52,sz=z=>78+z*1.52;
+  map.fillStyle='#243c34';map.fillRect(0,0,156,156);
+  map.fillStyle='#61705c';map.fillRect(sx(-4.4),sz(-39),13.4,124.6);
+  map.fillRect(sx(-30),sz(-12.3),95.7,10);map.fillRect(sx(-30),sz(7),53.2,9.2);
+  map.fillRect(sx(-29),sz(-13),7.3,41);
+  for(const b of buildings){
+    map.fillStyle='#a6ad91';map.fillRect(sx(b.x-b.w/2),sz(b.z-b.d/2),b.w*1.52,b.d*1.52);
+  }
+  if(target){
+    const x=sx(target.x),y=sz(target.z);
+    map.strokeStyle=settings.highContrast?'#fff':'#d6f781';map.lineWidth=1.7;
+    map.setLineDash([2,4]);map.beginPath();map.moveTo(sx(player.x),sz(player.z));map.lineTo(x,y);map.stroke();map.setLineDash([]);
+    map.translate(x,y);map.rotate(Math.PI/4);map.fillStyle=map.strokeStyle;map.fillRect(-4,-4,8,8);map.setTransform(1,0,0,1,0,0);
+  }
+  map.save();map.translate(sx(player.x),sz(player.z));map.rotate(player.heading);
+  map.beginPath();map.moveTo(0,-6);map.lineTo(4,4);map.lineTo(0,2.5);map.lineTo(-4,4);map.closePath();
+  map.fillStyle='#fff';map.fill();map.strokeStyle='#153229';map.lineWidth=1;map.stroke();map.restore();
+  map.font='bold 10px system-ui';map.fillStyle='#e0e9d9';map.fillText('N',8,13);
+}
+const dynamic=[];
+function frame(time){
+  if(live){lastFrame=time;requestAnimationFrame(frame);return;}
+  const dt=Math.min(.05,(time-lastFrame)/1000);lastFrame=time;
+  if(playing&&screen.hidden){
+    move(dt);
+    const nearby=nearTarget();
+    use.hidden=!nearby;
+    if(nearby&&use.textContent!==target.action+' · E')use.textContent=target.action+' · E';
+    minimap();
+  }
+  const cam=camera();
+  const sky=ctx.createLinearGradient(0,0,0,cam.h*.78);
+  sky.addColorStop(0,'#91b9bd');sky.addColorStop(.72,'#dce4c0');sky.addColorStop(1,'#efe2b7');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,cam.w,cam.h);
+  drawFaces(ground,cam,false);
+  dynamic.length=0;faces=dynamic;
+  disk(player.x+.32,.026,player.z+.18,.60,'#596b49');
+  drawFaces(dynamic,cam,false);
+  dynamic.length=0;
+  for(const [x,z,a,student] of props)model(x,z,a,student,false);
+  model(player.x,player.z,player.heading,students[chosen],chosen===0,player.stride);
+  drawFaces(world.concat(dynamic),cam,true);
+  for(const b of buildings){
+    const v=cam.view(b.sign);
+    if(v[2]<2||v[2]>32)continue;
+    const [x,y]=project(v,cam);
+    if(x<0||x>cam.w||y<0||y>cam.h)continue;
+    const size=Math.max(9,Math.min(15,235/v[2]));
+    ctx.font='800 '+size+'px system-ui';
+    const width=ctx.measureText(b.label).width+14;
+    ctx.fillStyle='#233f37';ctx.fillRect(x-width/2,y-size*.72,width,size*1.44);
+    word(b.label,x,y,'#f7eccc',size);
+  }
+  marker(cam,time);
+  requestAnimationFrame(frame);
+}
+home();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
